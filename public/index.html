@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Env Auditor - GUI</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 24px; min-height: 100vh; }
+    
+    header { text-align: center; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    h1 { color: var(--accent); font-size: 1.8rem; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; }
+
+    .author-badge { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
+    .author-badge a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 12px; color: var(--accent); }
+
+    .input-group { display: flex; gap: 8px; margin-bottom: 12px; }
+    input[type="text"] { flex: 1; background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 10px; color: #fff; font-size: 0.9rem; }
+    
+    button { background: var(--accent); color: #000; font-weight: 600; border: none; border-radius: 6px; padding: 10px 16px; cursor: pointer; transition: all 0.2s; }
+    button:hover { background: var(--accent-hover); color: #fff; }
+    button.btn-secondary { background: var(--border); color: #fff; }
+    button.btn-secondary:hover { background: #475569; }
+
+    #output-area { background: #020617; border: 1px solid var(--border); border-radius: 12px; padding: 20px; min-height: 250px; font-family: monospace; font-size: 0.9rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; overflow-y: auto; max-height: 320px; }
+    
+    .badge-critical { background: var(--danger); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+    .badge-warning { background: var(--warning); color: #000; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+    .badge-success { background: var(--success); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+
+    footer { text-align: center; margin-top: 24px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🛡️ Smart Env Auditor</h1>
+    <div class="subtitle">Auditoría de Seguridad, Detección de API Keys y Gestión de Entornos</div>
+    <div class="author-badge">Desarrollado por <a href="https://christian-freelance.us/" target="_blank">Christian Herencia</a></div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>🔍 Escanear & Generar</h2>
+      <div class="input-group">
+        <input type="text" id="filePath" placeholder="Selecciona un archivo .env..." readonly />
+        <button class="btn-secondary" onclick="browseFile()">Examinar...</button>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button style="flex:1;" onclick="scanSelected()">Escanear Secretos</button>
+        <button style="flex:1;" class="btn-secondary" onclick="generateSelected()">Generar .env.example</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔄 Validar Sincronización</h2>
+      <div class="input-group">
+        <input type="text" id="envFile" placeholder="Archivo .env..." />
+      </div>
+      <div class="input-group">
+        <input type="text" id="exampleFile" placeholder="Archivo .env.example..." />
+      </div>
+      <button style="width: 100%;" onclick="validateSync()">Comprobar Sincronización</button>
+    </div>
+  </div>
+
+  <h2>📊 Resultado de la Auditoría</h2>
+  <div id="output-area">Selecciona un archivo .env y haz clic en "Escanear Secretos" para iniciar la auditoría visual...</div>
+
+  <footer>
+    Desarrollado por <strong>Christian Herencia</strong> | <a href="https://www.paypal.com/donate/?hosted_button_id=YC6YAWBQ7HNSS" target="_blank">Apoyar en PayPal</a>
+  </footer>
+
+  <script>
+    async function browseFile() {
+      const file = await window.api.selectFile();
+      if (file) {
+        document.getElementById('filePath').value = file;
+        document.getElementById('envFile').value = file;
+        document.getElementById('exampleFile').value = file.replace('.env', '.env.example');
+      }
+    }
+
+    async function scanSelected() {
+      const path = document.getElementById('filePath').value;
+      if (!path) return alert('Por favor selecciona primero un archivo .env');
+      
+      const res = await window.api.scanFile(path);
+      const output = document.getElementById('output-area');
+      
+      if (!res.success) {
+        output.innerHTML = `<span style="color:var(--danger)">❌ Error: ${res.error}</span>`;
+        return;
+      }
+
+      const data = res.data;
+      let html = `<strong>INFORME DE ESCANEO DE SEGURIDAD</strong>\n`;
+      html += `==============================================\n`;
+      html += `Archivo: ${data.filePath}\n`;
+      html += `Total Variables: ${data.totalKeys}\n`;
+      html += `Protegido en .gitignore: ${data.isExposedInGit ? '❌ NO (Riesgo en Git)' : '✅ SÍ'}\n`;
+      html += `----------------------------------------------\n\n`;
+
+      if (data.issues.length === 0) {
+        html += `<span class="badge-success">✅ SIN HALLAZGOS</span> ¡No se encontraron secretos expuestos!`;
+      } else {
+        html += `🚨 <strong style="color:var(--danger)">${data.issues.length} ADVERTENCIA(S) DETECTADA(S):</strong>\n\n`;
+        data.issues.forEach((iss, i) => {
+          const badgeClass = iss.severity === 'CRITICAL' ? 'badge-critical' : 'badge-warning';
+          html += `[${i+1}] <span class="${badgeClass}">${iss.severity}</span> Línea ${iss.line} | Clave: <strong>${iss.key}</strong>\n`;
+          html += `    Valor Enmascarado: ${iss.valueMasked}\n`;
+          html += `    Tipo: ${iss.issueType}\n\n`;
+        });
+      }
+
+      output.innerHTML = html;
+    }
+
+    async function generateSelected() {
+      const path = document.getElementById('filePath').value;
+      if (!path) return alert('Por favor selecciona primero un archivo .env');
+      
+      const res = await window.api.generateExample(path);
+      const output = document.getElementById('output-area');
+      if (res.success) {
+        output.innerHTML = `<span class="badge-success">✅ ÉXITO</span> Se ha generado automáticamente la plantilla segura en:\n<strong>${res.createdPath}</strong>`;
+      } else {
+        output.innerHTML = `<span style="color:var(--danger)">❌ Error: ${res.error}</span>`;
+      }
+    }
+
+    async function validateSync() {
+      const env = document.getElementById('envFile').value;
+      const ex = document.getElementById('exampleFile').value;
+      if (!env || !ex) return alert('Por favor especifica ambos archivos');
+
+      const res = await window.api.validateSync(env, ex);
+      const output = document.getElementById('output-area');
+      if (!res.success) {
+        output.innerHTML = `<span style="color:var(--danger)">❌ Error: ${res.error}</span>`;
+        return;
+      }
+
+      const report = res.data;
+      let html = `<strong>INFORME DE SINCRONIZACIÓN DE ENTORNO</strong>\n`;
+      html += `==============================================\n`;
+      html += `Estado: ${report.isValid ? '<span class="badge-success">✅ SINCRONIZADO</span>' : '<span class="badge-critical">❌ DESINCROZADO</span>'}\n\n`;
+      
+      if (report.missingKeysInEnv.length > 0) {
+        html += `⚠️ Faltan en tu .env:\n - ${report.missingKeysInEnv.join('\n - ')}\n\n`;
+      }
+      if (report.missingKeysInExample.length > 0) {
+        html += `⚠️ No documentadas en .env.example:\n - ${report.missingKeysInExample.join('\n - ')}\n\n`;
+      }
+      if (report.isValid) {
+        html += `¡Todas las variables en .env y .env.example coinciden perfectamente!`;
+      }
+
+      output.innerHTML = html;
+    }
+  </script>
+</body>
+</html>

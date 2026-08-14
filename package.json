@@ -2,13 +2,14 @@
   "name": "smart-env-auditor",
   "version": "1.0.0",
   "description": "Herramienta CLI inteligente para auditar archivos .env, detectar fugas de credenciales/API keys, validar esquemas y auto-generar .env.example",
-  "main": "dist/index.js",
+  "main": "dist/main.js",
   "bin": {
     "env-audit": "dist/index.js"
   },
   "scripts": {
     "build": "tsc",
-    "start": "node dist/index.js",
+    "start": "tsc && electron .",
+    "cli": "node dist/index.js",
     "test": "node --test dist/tests/*.js",
     "lint": "tsc --noEmit"
   },
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
+    "electron": "^43.4.0",
     "typescript": "^5.3.3"
   }
 }
