@@ -21,9 +21,14 @@ En proyectos modernos de desarrollo de software, la fuga inadvertida de claves A
 
 ---
 
-## 🚀 Instalación y Uso Rápido
+## 🚀 Formas de Ejecución (¡100% Fácil!)
 
-### Opción A: Ejecución Directa con Node.js
+### 🌟 Opción 1: Ejecución con 1-Solo Clic en Windows (`run-audit.bat`)
+Solo haz **doble clic** en el archivo [`run-audit.bat`](file:///c:/Users/Christian%20Herencia/Documents/repositorios-github/smart-env-auditor/run-audit.bat) desde tu Explorador de Archivos de Windows. Se abrirá un menú interactivo visual sin necesidad de escribir comandos complejos.
+
+---
+
+### Opción 2: Ejecución desde Consola (Node.js)
 
 ```bash
 # Clonar e instalar en tu proyecto
