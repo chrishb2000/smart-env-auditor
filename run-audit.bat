@@ -11,4 +11,4 @@ echo.
 echo Abriendo la aplicacion de escritorio Electron...
 echo.
 
-npx electron . --disable-gpu --disable-software-rasterizer
+npx electron . --disable-gpu 2>nul

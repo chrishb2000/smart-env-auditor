@@ -5,14 +5,16 @@ import { scanEnvFile, scanFolder } from './scanner';
 import { generateEnvExample } from './generator';
 import { validateEnvSync } from './validator';
 
-// Disable Chromium GPU & Disk Cache locks on Windows
+// Completely suppress Chromium GPU driver warnings and set log level to quiet
 app.disableHardwareAcceleration();
 app.commandLine.appendSwitch('disable-gpu');
-app.commandLine.appendSwitch('disable-gpu-compositing');
 app.commandLine.appendSwitch('disable-software-rasterizer');
+app.commandLine.appendSwitch('disable-gpu-compositing');
+app.commandLine.appendSwitch('disable-gpu-rasterization');
 app.commandLine.appendSwitch('disable-gpu-sandbox');
-app.commandLine.appendSwitch('disk-cache-size', '1');
-app.commandLine.appendSwitch('media-cache-size', '1');
+app.commandLine.appendSwitch('disable-accelerated-2d-canvas');
+app.commandLine.appendSwitch('use-gl', 'disabled');
+app.commandLine.appendSwitch('log-level', '3');
 
 // Redirect user data directory to avoid Windows AppData lock issues
 try {
