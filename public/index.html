@@ -1,96 +1,240 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Env Auditor - GUI</title>
+  <title>Smart Env Auditor - Christian Herencia</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card-bg: #1e293b;
+    /* VARIABLES DE TEMA */
+    [data-theme="dark"] {
+      --bg: #090d16;
+      --card-bg: #131b2e;
+      --card-border: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-hover: #0284c7;
+      --accent-light: rgba(56, 189, 248, 0.1);
       --danger: #ef4444;
-      --success: #22c55e;
+      --success: #10b981;
       --warning: #f59e0b;
-      --border: #334155;
+      --code-bg: #030712;
+      --input-bg: #0b1120;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 24px; min-height: 100vh; }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-light: rgba(2, 132, 199, 0.08);
+      --danger: #dc2626;
+      --success: #059669;
+      --warning: #d97706;
+      --code-bg: #f1f5f9;
+      --input-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
     
-    header { text-align: center; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
-    h1 { color: var(--accent); font-size: 1.8rem; margin-bottom: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .subtitle { color: var(--muted); font-size: 0.95rem; }
+    body { background-color: var(--bg); color: var(--text); padding: 24px 32px; min-height: 100vh; display: flex; flex-direction: column; }
 
-    .author-badge { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
-    .author-badge a { color: var(--accent); text-decoration: none; font-weight: 600; }
-
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
-    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
-    .card h2 { font-size: 1.1rem; margin-bottom: 12px; color: var(--accent); }
-
-    .input-group { display: flex; gap: 8px; margin-bottom: 12px; }
-    input[type="text"] { flex: 1; background: #0f172a; border: 1px solid var(--border); border-radius: 6px; padding: 10px; color: #fff; font-size: 0.9rem; }
+    /* HEADER TOP BAR */
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; border-bottom: 1px solid var(--card-border); padding-bottom: 18px; }
     
-    button { background: var(--accent); color: #000; font-weight: 600; border: none; border-radius: 6px; padding: 10px 16px; cursor: pointer; transition: all 0.2s; }
-    button:hover { background: var(--accent-hover); color: #fff; }
-    button.btn-secondary { background: var(--border); color: #fff; }
-    button.btn-secondary:hover { background: #475569; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon { font-size: 2.2rem; background: var(--accent-light); padding: 8px 12px; border-radius: 12px; border: 1px solid var(--accent); }
+    .brand-info h1 { font-size: 1.6rem; color: var(--text); font-weight: 700; letter-spacing: -0.02em; }
+    .brand-info p { color: var(--muted); font-size: 0.9rem; }
 
-    #output-area { background: #020617; border: 1px solid var(--border); border-radius: 12px; padding: 20px; min-height: 250px; font-family: monospace; font-size: 0.9rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; overflow-y: auto; max-height: 320px; }
+    .header-actions { display: flex; align-items: center; gap: 16px; }
+
+    /* BOTÓN DONACIÓN Y TEMA */
+    .btn-coffee {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffdd00;
+      color: #000;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(255, 221, 0, 0.25);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-coffee:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255, 221, 0, 0.4); }
+
+    .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .theme-toggle:hover { border-color: var(--accent); }
+
+    /* LAYOUT PRINCIPAL */
+    .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
     
-    .badge-critical { background: var(--danger); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
-    .badge-warning { background: var(--warning); color: #000; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
-    .badge-success { background: var(--success); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); }
+    .card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
 
-    footer { text-align: center; margin-top: 24px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
-    footer a { color: var(--accent); text-decoration: none; }
+    .input-group { display: flex; gap: 10px; margin-bottom: 14px; }
+    input[type="text"] { flex: 1; background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 14px; color: var(--text); font-size: 0.9rem; outline: none; }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    button.btn-primary { background: var(--accent); color: #fff; font-weight: 600; border: none; border-radius: 8px; padding: 12px 20px; cursor: pointer; font-size: 0.9rem; }
+    button.btn-primary:hover { background: var(--accent-hover); }
+
+    button.btn-secondary { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text); font-weight: 600; border-radius: 8px; padding: 12px 16px; cursor: pointer; font-size: 0.9rem; }
+    button.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* SECCIÓN RESULTADOS */
+    .results-card { flex: 1; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; }
+    
+    .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .results-title { font-size: 1.15rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+
+    #output-area {
+      flex: 1;
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 20px;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-all;
+      overflow-y: auto;
+      min-height: 280px;
+    }
+
+    /* BADGES */
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .badge-critical { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+    .badge-warning { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid var(--warning); }
+    .badge-success { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success); }
+
+    /* FOOTER CON CRÉDITOS Y DONACIÓN */
+    footer {
+      margin-top: 30px;
+      border-top: 1px solid var(--card-border);
+      padding-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    
+    .author-info a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .author-info a:hover { text-decoration: underline; }
+
+    .support-links { display: flex; align-items: center; gap: 12px; }
+    .support-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
   </style>
 </head>
 <body>
 
+  <!-- HEADER -->
   <header>
-    <h1>🛡️ Smart Env Auditor</h1>
-    <div class="subtitle">Auditoría de Seguridad, Detección de API Keys y Gestión de Entornos</div>
-    <div class="author-badge">Desarrollado por <a href="https://christian-freelance.us/" target="_blank">Christian Herencia</a></div>
+    <div class="brand">
+      <div class="brand-icon">🛡️</div>
+      <div class="brand-info">
+        <h1>Smart Env Auditor</h1>
+        <p>Auditoría de Seguridad, Detección de Fugas y Gestión de Entornos</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a href="https://www.paypal.com/donate/?hosted_button_id=YC6YAWBQ7HNSS" target="_blank" class="btn-coffee">
+        ☕ Invítame a un café
+      </a>
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+        🌙 Tema Oscuro
+      </button>
+    </div>
   </header>
 
-  <div class="grid">
+  <!-- CONTENIDO EN DOS COLUMNAS -->
+  <div class="main-grid">
     <div class="card">
-      <h2>🔍 Escanear & Generar</h2>
+      <div class="card-title">🔍 Escanear & Generar Plantilla</div>
       <div class="input-group">
         <input type="text" id="filePath" placeholder="Selecciona un archivo .env..." readonly />
         <button class="btn-secondary" onclick="browseFile()">Examinar...</button>
       </div>
-      <div style="display: flex; gap: 8px;">
-        <button style="flex:1;" onclick="scanSelected()">Escanear Secretos</button>
+      <div style="display: flex; gap: 10px; margin-top: 6px;">
+        <button style="flex:1;" class="btn-primary" onclick="scanSelected()">Escanear Secretos</button>
         <button style="flex:1;" class="btn-secondary" onclick="generateSelected()">Generar .env.example</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>🔄 Validar Sincronización</h2>
+      <div class="card-title">🔄 Validar Sincronización</div>
       <div class="input-group">
-        <input type="text" id="envFile" placeholder="Archivo .env..." />
+        <input type="text" id="envFile" placeholder="Archivo .env real..." />
       </div>
       <div class="input-group">
         <input type="text" id="exampleFile" placeholder="Archivo .env.example..." />
       </div>
-      <button style="width: 100%;" onclick="validateSync()">Comprobar Sincronización</button>
+      <button style="width: 100%;" class="btn-primary" onclick="validateSync()">Validar Sincronización</button>
     </div>
   </div>
 
-  <h2>📊 Resultado de la Auditoría</h2>
-  <div id="output-area">Selecciona un archivo .env y haz clic en "Escanear Secretos" para iniciar la auditoría visual...</div>
+  <!-- SECCIÓN DE RESULTADOS -->
+  <div class="results-card">
+    <div class="results-header">
+      <div class="results-title">📊 Resultado de la Auditoría</div>
+      <button class="btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="clearOutput()">Limpiar</button>
+    </div>
+    <div id="output-area">Selecciona un archivo .env y haz clic en "Escanear Secretos" para ver el informe detallado...</div>
+  </div>
 
+  <!-- FOOTER OBLIGATORIO DE CRÉDITOS Y DONACIÓN -->
   <footer>
-    Desarrollado por <strong>Christian Herencia</strong> | <a href="https://www.paypal.com/donate/?hosted_button_id=YC6YAWBQ7HNSS" target="_blank">Apoyar en PayPal</a>
+    <div class="author-info">
+      Desarrollado por <a href="https://christian-freelance.us/" target="_blank">Christian Herencia</a>
+    </div>
+    <div class="support-links">
+      <span>Si este proyecto te resulta útil:</span>
+      <a href="https://www.paypal.com/donate/?hosted_button_id=YC6YAWBQ7HNSS" target="_blank">
+        ☕ Invítame a un café mediante PayPal
+      </a>
+    </div>
   </footer>
 
   <script>
+    // MANEJO DE TEMA DUAL (CLARO / OSCURO)
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById('themeBtn');
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      btn.innerHTML = next === 'dark' ? '🌙 Tema Oscuro' : '☀️ Tema Claro';
+    }
+
+    // Cargar tema guardado
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    document.getElementById('themeBtn').innerHTML = savedTheme === 'dark' ? '🌙 Tema Oscuro' : '☀️ Tema Claro';
+
+    // ACCIONES DE LA APLICACIÓN
     async function browseFile() {
       const file = await window.api.selectFile();
       if (file) {
@@ -98,6 +242,10 @@
         document.getElementById('envFile').value = file;
         document.getElementById('exampleFile').value = file.replace('.env', '.env.example');
       }
+    }
+
+    function clearOutput() {
+      document.getElementById('output-area').innerHTML = 'Esperando acción...';
     }
 
     async function scanSelected() {
@@ -117,18 +265,18 @@
       html += `==============================================\n`;
       html += `Archivo: ${data.filePath}\n`;
       html += `Total Variables: ${data.totalKeys}\n`;
-      html += `Protegido en .gitignore: ${data.isExposedInGit ? '❌ NO (Riesgo en Git)' : '✅ SÍ'}\n`;
+      html += `Protegido en .gitignore: ${data.isExposedInGit ? '❌ NO (¡Atención! Riesgo en Git)' : '✅ SÍ'}\n`;
       html += `----------------------------------------------\n\n`;
 
       if (data.issues.length === 0) {
-        html += `<span class="badge-success">✅ SIN HALLAZGOS</span> ¡No se encontraron secretos expuestos!`;
+        html += `<span class="badge badge-success">✅ SIN HALLAZGOS</span> ¡No se encontraron claves ni secretos expuestos!`;
       } else {
         html += `🚨 <strong style="color:var(--danger)">${data.issues.length} ADVERTENCIA(S) DETECTADA(S):</strong>\n\n`;
         data.issues.forEach((iss, i) => {
           const badgeClass = iss.severity === 'CRITICAL' ? 'badge-critical' : 'badge-warning';
-          html += `[${i+1}] <span class="${badgeClass}">${iss.severity}</span> Línea ${iss.line} | Clave: <strong>${iss.key}</strong>\n`;
+          html += `[${i+1}] <span class="badge ${badgeClass}">${iss.severity}</span> Línea ${iss.line} | Clave: <strong>${iss.key}</strong>\n`;
           html += `    Valor Enmascarado: ${iss.valueMasked}\n`;
-          html += `    Tipo: ${iss.issueType}\n\n`;
+          html += `    Tipo de Secreto: ${iss.issueType}\n\n`;
         });
       }
 
@@ -142,7 +290,7 @@
       const res = await window.api.generateExample(path);
       const output = document.getElementById('output-area');
       if (res.success) {
-        output.innerHTML = `<span class="badge-success">✅ ÉXITO</span> Se ha generado automáticamente la plantilla segura en:\n<strong>${res.createdPath}</strong>`;
+        output.innerHTML = `<span class="badge badge-success">✅ ÉXITO</span> Se ha generado automáticamente la plantilla segura en:\n\n<strong>${res.createdPath}</strong>`;
       } else {
         output.innerHTML = `<span style="color:var(--danger)">❌ Error: ${res.error}</span>`;
       }
@@ -163,13 +311,13 @@
       const report = res.data;
       let html = `<strong>INFORME DE SINCRONIZACIÓN DE ENTORNO</strong>\n`;
       html += `==============================================\n`;
-      html += `Estado: ${report.isValid ? '<span class="badge-success">✅ SINCRONIZADO</span>' : '<span class="badge-critical">❌ DESINCROZADO</span>'}\n\n`;
+      html += `Estado: ${report.isValid ? '<span class="badge badge-success">✅ SINCRONIZADO</span>' : '<span class="badge badge-critical">❌ DESINCRONIZADO</span>'}\n\n`;
       
       if (report.missingKeysInEnv.length > 0) {
-        html += `⚠️ Faltan en tu .env:\n - ${report.missingKeysInEnv.join('\n - ')}\n\n`;
+        html += `⚠️ Claves faltantes en tu .env:\n - ${report.missingKeysInEnv.join('\n - ')}\n\n`;
       }
       if (report.missingKeysInExample.length > 0) {
-        html += `⚠️ No documentadas en .env.example:\n - ${report.missingKeysInExample.join('\n - ')}\n\n`;
+        html += `⚠️ Claves no documentadas en .env.example:\n - ${report.missingKeysInExample.join('\n - ')}\n\n`;
       }
       if (report.isValid) {
         html += `¡Todas las variables en .env y .env.example coinciden perfectamente!`;

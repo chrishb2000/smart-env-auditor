@@ -1,16 +1,16 @@
-import { app, BrowserWindow, ipcMain, dialog } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import * as path from 'path';
-import * as fs from 'fs';
 import { scanEnvFile } from './scanner';
 import { generateEnvExample } from './generator';
 import { validateEnvSync } from './validator';
 
 function createWindow() {
   const mainWindow = new BrowserWindow({
-    width: 950,
-    height: 720,
+    width: 1200,
+    height: 800,
+    show: false,
     title: 'Smart Env Auditor - Christian Herencia',
-    icon: path.join(__dirname, '../assets/icon.png'),
+    autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -20,6 +20,17 @@ function createWindow() {
 
   mainWindow.setMenuBarVisibility(false);
   mainWindow.loadFile(path.join(__dirname, '../public/index.html'));
+
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.maximize();
+    mainWindow.show();
+  });
+
+  // Open external links (like PayPal and Website) in default browser
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    shell.openExternal(url);
+    return { action: 'deny' };
+  });
 }
 
 app.whenReady().then(() => {
