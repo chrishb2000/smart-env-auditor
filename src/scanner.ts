@@ -12,9 +12,18 @@ export interface SecretIssue {
 
 export interface ScanResult {
   filePath: string;
+  relativePath: string;
   totalKeys: number;
   issues: SecretIssue[];
   isExposedInGit: boolean;
+}
+
+export interface FolderScanResult {
+  folderPath: string;
+  folderName: string;
+  scannedFilesCount: number;
+  totalIssuesCount: number;
+  fileResults: ScanResult[];
 }
 
 const SECRET_PATTERNS: { name: string; pattern: RegExp; severity: 'CRITICAL' | 'WARNING' }[] = [
@@ -31,17 +40,20 @@ const SECRET_PATTERNS: { name: string; pattern: RegExp; severity: 'CRITICAL' | '
   { name: 'Generic Hardcoded Password', pattern: /(password|passwd|secret_key)\s*=\s*['"]?(?!your_|my_|change_me|example|test|1234)[^'"\s]{8,}['"]?/i, severity: 'WARNING' }
 ];
 
+const IGNORE_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', 'vendor', 'coverage', '.cache', 'tmp', 'temp']);
+
 export function maskSecret(val: string): string {
   if (val.length <= 6) return '***';
   return val.substring(0, 3) + '...' + val.substring(val.length - 3);
 }
 
-export function scanEnvFile(filePath: string): ScanResult {
+export function scanEnvFile(filePath: string, rootFolder?: string): ScanResult {
   const absolutePath = path.resolve(filePath);
   if (!fs.existsSync(absolutePath)) {
     throw new Error(`El archivo ${filePath} no existe.`);
   }
 
+  const relativePath = rootFolder ? path.relative(rootFolder, absolutePath) : path.basename(absolutePath);
   const content = fs.readFileSync(absolutePath, 'utf8');
   const lines = content.split(/\r?\n/);
   const issues: SecretIssue[] = [];
@@ -59,7 +71,6 @@ export function scanEnvFile(filePath: string): ScanResult {
     const rawVal = trimmed.substring(eqIndex + 1).trim();
     const cleanVal = rawVal.replace(/^['"]|['"]$/g, '');
 
-    // Check pattern matches
     for (const item of SECRET_PATTERNS) {
       if (item.pattern.test(trimmed) || item.pattern.test(cleanVal)) {
         issues.push({
@@ -74,7 +85,6 @@ export function scanEnvFile(filePath: string): ScanResult {
     }
   });
 
-  // Check if file is tracked in git (simple check if .gitignore includes it or exists)
   const dir = path.dirname(absolutePath);
   const gitignorePath = path.join(dir, '.gitignore');
   let isExposedInGit = true;
@@ -89,8 +99,65 @@ export function scanEnvFile(filePath: string): ScanResult {
 
   return {
     filePath: absolutePath,
+    relativePath,
     totalKeys,
     issues,
     isExposedInGit
+  };
+}
+
+export function scanFolder(folderPath: string): FolderScanResult {
+  const absoluteFolder = path.resolve(folderPath);
+  if (!fs.existsSync(absoluteFolder)) {
+    throw new Error(`La carpeta ${folderPath} no existe.`);
+  }
+
+  const fileResults: ScanResult[] = [];
+  let scannedFilesCount = 0;
+  let totalIssuesCount = 0;
+
+  function traverse(currentPath: string) {
+    const entries = fs.readdirSync(currentPath, { withFileTypes: true });
+
+    for (const entry of entries) {
+      const fullPath = path.join(currentPath, entry.name);
+
+      if (entry.isDirectory()) {
+        if (!IGNORE_DIRS.has(entry.name)) {
+          traverse(fullPath);
+        }
+      } else if (entry.isFile()) {
+        const lowerName = entry.name.toLowerCase();
+        // Check for environment files or configuration files
+        if (
+          lowerName.startsWith('.env') ||
+          lowerName.endsWith('.env') ||
+          lowerName.includes('secret') ||
+          lowerName.includes('credentials') ||
+          lowerName === 'config.json'
+        ) {
+          try {
+            const res = scanEnvFile(fullPath, absoluteFolder);
+            scannedFilesCount++;
+            if (res.issues.length > 0 || res.isExposedInGit) {
+              fileResults.push(res);
+              totalIssuesCount += res.issues.length;
+            }
+          } catch (err) {
+            // Ignore unreadable binary or permission files
+          }
+        }
+      }
+    }
+  }
+
+  traverse(absoluteFolder);
+
+  return {
+    folderPath: absoluteFolder,
+    folderName: path.basename(absoluteFolder),
+    scannedFilesCount,
+    totalIssuesCount,
+    fileResults
   };
 }

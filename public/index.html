@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Smart Env Auditor - Christian Herencia</title>
   <style>
-    /* VARIABLES DE TEMA */
+    /* TEMAS CLARO Y OSCURO */
     [data-theme="dark"] {
       --bg: #090d16;
       --card-bg: #131b2e;
@@ -20,6 +20,7 @@
       --warning: #f59e0b;
       --code-bg: #030712;
       --input-bg: #0b1120;
+      --modal-overlay: rgba(0, 0, 0, 0.75);
     }
 
     [data-theme="light"] {
@@ -36,23 +37,24 @@
       --warning: #d97706;
       --code-bg: #f1f5f9;
       --input-bg: #ffffff;
+      --modal-overlay: rgba(15, 23, 42, 0.5);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
     
-    body { background-color: var(--bg); color: var(--text); padding: 24px 32px; min-height: 100vh; display: flex; flex-direction: column; }
+    body { background-color: var(--bg); color: var(--text); padding: 24px 36px; min-height: 100vh; display: flex; flex-direction: column; }
 
     /* HEADER TOP BAR */
     header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; border-bottom: 1px solid var(--card-border); padding-bottom: 18px; }
     
     .brand { display: flex; align-items: center; gap: 14px; }
-    .brand-icon { font-size: 2.2rem; background: var(--accent-light); padding: 8px 12px; border-radius: 12px; border: 1px solid var(--accent); }
-    .brand-info h1 { font-size: 1.6rem; color: var(--text); font-weight: 700; letter-spacing: -0.02em; }
+    .brand-icon { font-size: 2.4rem; background: var(--accent-light); padding: 8px 14px; border-radius: 12px; border: 1px solid var(--accent); }
+    .brand-info h1 { font-size: 1.65rem; color: var(--text); font-weight: 700; letter-spacing: -0.02em; }
     .brand-info p { color: var(--muted); font-size: 0.9rem; }
 
     .header-actions { display: flex; align-items: center; gap: 16px; }
 
-    /* BOTÓN DONACIÓN Y TEMA */
+    /* BOTONES Y ACCIONES */
     .btn-coffee {
       display: inline-flex;
       align-items: center;
@@ -84,27 +86,31 @@
     }
     .theme-toggle:hover { border-color: var(--accent); }
 
-    /* LAYOUT PRINCIPAL */
-    .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
-    
-    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); }
-    .card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+    /* AUDITORÍA PRINCIPAL POR CARPETA */
+    .hero-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    }
+    .hero-title { font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
 
-    .input-group { display: flex; gap: 10px; margin-bottom: 14px; }
-    input[type="text"] { flex: 1; background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 14px; color: var(--text); font-size: 0.9rem; outline: none; }
+    .folder-bar { display: flex; gap: 12px; }
+    input[type="text"] { flex: 1; background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 16px; color: var(--text); font-size: 0.95rem; outline: none; }
     input[type="text"]:focus { border-color: var(--accent); }
 
-    button.btn-primary { background: var(--accent); color: #fff; font-weight: 600; border: none; border-radius: 8px; padding: 12px 20px; cursor: pointer; font-size: 0.9rem; }
+    button.btn-primary { background: var(--accent); color: #fff; font-weight: 700; border: none; border-radius: 8px; padding: 12px 24px; cursor: pointer; font-size: 0.95rem; transition: background 0.2s; }
     button.btn-primary:hover { background: var(--accent-hover); }
 
-    button.btn-secondary { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text); font-weight: 600; border-radius: 8px; padding: 12px 16px; cursor: pointer; font-size: 0.9rem; }
+    button.btn-secondary { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text); font-weight: 600; border-radius: 8px; padding: 12px 18px; cursor: pointer; font-size: 0.9rem; }
     button.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* SECCIÓN RESULTADOS */
-    .results-card { flex: 1; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; }
-    
-    .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .results-title { font-size: 1.15rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    /* SECCIÓN DE RESULTADOS */
+    .results-card { flex: 1; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; }
+    .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .results-title { font-size: 1.15rem; font-weight: 700; color: var(--text); }
 
     #output-area {
       flex: 1;
@@ -116,18 +122,49 @@
       font-size: 0.9rem;
       line-height: 1.6;
       white-space: pre-wrap;
-      word-break: break-all;
       overflow-y: auto;
-      min-height: 280px;
+      min-height: 300px;
     }
 
     /* BADGES */
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block; }
     .badge-critical { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); }
     .badge-warning { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid var(--warning); }
     .badge-success { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success); }
 
-    /* FOOTER CON CRÉDITOS Y DONACIÓN */
+    /* VENTANA MODAL NOTIFICACIÓN */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: var(--modal-overlay);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 999;
+    }
+    .modal-backdrop.active { opacity: 1; pointer-events: auto; }
+    
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 500px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      transform: translateY(20px);
+      transition: transform 0.25s ease;
+    }
+    .modal-backdrop.active .modal-box { transform: translateY(0); }
+
+    .modal-icon { font-size: 3.5rem; margin-bottom: 12px; }
+    .modal-title { font-size: 1.4rem; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .modal-message { color: var(--muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 24px; }
+    .modal-btn { background: var(--success); color: #fff; border: none; font-weight: 700; padding: 12px 32px; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+    .modal-btn:hover { background: #059669; }
+
+    /* FOOTER */
     footer {
       margin-top: 30px;
       border-top: 1px solid var(--card-border);
@@ -138,12 +175,7 @@
       color: var(--muted);
       font-size: 0.88rem;
     }
-    
     .author-info a { color: var(--accent); font-weight: 600; text-decoration: none; }
-    .author-info a:hover { text-decoration: underline; }
-
-    .support-links { display: flex; align-items: center; gap: 12px; }
-    .support-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -154,7 +186,7 @@
       <div class="brand-icon">🛡️</div>
       <div class="brand-info">
         <h1>Smart Env Auditor</h1>
-        <p>Auditoría de Seguridad, Detección de Fugas y Gestión de Entornos</p>
+        <p>Auditoría de Seguridad de Carpetas y Detección de Credenciales Expuestas</p>
       </div>
     </div>
 
@@ -168,56 +200,49 @@
     </div>
   </header>
 
-  <!-- CONTENIDO EN DOS COLUMNAS -->
-  <div class="main-grid">
-    <div class="card">
-      <div class="card-title">🔍 Escanear & Generar Plantilla</div>
-      <div class="input-group">
-        <input type="text" id="filePath" placeholder="Selecciona un archivo .env..." readonly />
-        <button class="btn-secondary" onclick="browseFile()">Examinar...</button>
-      </div>
-      <div style="display: flex; gap: 10px; margin-top: 6px;">
-        <button style="flex:1;" class="btn-primary" onclick="scanSelected()">Escanear Secretos</button>
-        <button style="flex:1;" class="btn-secondary" onclick="generateSelected()">Generar .env.example</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">🔄 Validar Sincronización</div>
-      <div class="input-group">
-        <input type="text" id="envFile" placeholder="Archivo .env real..." />
-      </div>
-      <div class="input-group">
-        <input type="text" id="exampleFile" placeholder="Archivo .env.example..." />
-      </div>
-      <button style="width: 100%;" class="btn-primary" onclick="validateSync()">Validar Sincronización</button>
+  <!-- SECCIÓN PRINCIPAL: AUDITORÍA DE CARPETA -->
+  <div class="hero-card">
+    <div class="hero-title">📁 Seleccionar Carpeta de Proyecto a Auditar</div>
+    <div class="folder-bar">
+      <input type="text" id="folderPath" placeholder="Haz clic en 'Examinar Carpeta' para elegir cualquier proyecto..." readonly />
+      <button class="btn-secondary" onclick="browseFolder()">Examinar Carpeta...</button>
+      <button class="btn-primary" onclick="scanSelectedFolder()">🔍 Auditar Carpeta</button>
     </div>
   </div>
 
   <!-- SECCIÓN DE RESULTADOS -->
   <div class="results-card">
     <div class="results-header">
-      <div class="results-title">📊 Resultado de la Auditoría</div>
-      <button class="btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="clearOutput()">Limpiar</button>
+      <div class="results-title">📊 Informe Detallado de Hallazgos</div>
+      <button class="btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;" onclick="clearOutput()">Limpiar Pantalla</button>
     </div>
-    <div id="output-area">Selecciona un archivo .env y haz clic en "Escanear Secretos" para ver el informe detallado...</div>
+    <div id="output-area">Haz clic en "Examinar Carpeta" y luego en "Auditar Carpeta" para iniciar el escaneo de seguridad...</div>
   </div>
 
-  <!-- FOOTER OBLIGATORIO DE CRÉDITOS Y DONACIÓN -->
+  <!-- MODAL PARA CARPETA SEGURA (SIN HALLAZGOS) -->
+  <div class="modal-backdrop" id="safeModal">
+    <div class="modal-box">
+      <div class="modal-icon">✅</div>
+      <div class="modal-title" id="modalTitle">¡Carpeta Completamente Segura!</div>
+      <div class="modal-message" id="modalMessage">No se encontraron archivos ni credenciales en riesgo de obtener códigos privados o claves de seguridad en la carpeta seleccionada.</div>
+      <button class="modal-btn" onclick="closeModal()">Aceptar</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
   <footer>
     <div class="author-info">
       Desarrollado por <a href="https://christian-freelance.us/" target="_blank">Christian Herencia</a>
     </div>
-    <div class="support-links">
-      <span>Si este proyecto te resulta útil:</span>
-      <a href="https://www.paypal.com/donate/?hosted_button_id=YC6YAWBQ7HNSS" target="_blank">
+    <div>
+      <a href="https://www.paypal.com/donate/?hosted_button_id=YC6YAWBQ7HNSS" target="_blank" style="color:var(--accent); font-weight:600; text-decoration:none;">
         ☕ Invítame a un café mediante PayPal
       </a>
     </div>
   </footer>
 
   <script>
-    // MANEJO DE TEMA DUAL (CLARO / OSCURO)
+    // MANEJO DE TEMA CLARO / OSCURO
     function toggleTheme() {
       const html = document.documentElement;
       const btn = document.getElementById('themeBtn');
@@ -229,18 +254,26 @@
       btn.innerHTML = next === 'dark' ? '🌙 Tema Oscuro' : '☀️ Tema Claro';
     }
 
-    // Cargar tema guardado
     const savedTheme = localStorage.getItem('theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
     document.getElementById('themeBtn').innerHTML = savedTheme === 'dark' ? '🌙 Tema Oscuro' : '☀️ Tema Claro';
 
-    // ACCIONES DE LA APLICACIÓN
-    async function browseFile() {
-      const file = await window.api.selectFile();
-      if (file) {
-        document.getElementById('filePath').value = file;
-        document.getElementById('envFile').value = file;
-        document.getElementById('exampleFile').value = file.replace('.env', '.env.example');
+    // MODAL
+    function showSafeModal(folderName) {
+      document.getElementById('modalTitle').innerText = `¡Carpeta Segura: ${folderName}!`;
+      document.getElementById('modalMessage').innerText = `Se escaneó la carpeta exitosamente. No se encontraron archivos con riesgo de obtener códigos privados, API keys ni claves de seguridad expuestas.`;
+      document.getElementById('safeModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('safeModal').classList.remove('active');
+    }
+
+    // AUDITORÍA DE CARPETA
+    async function browseFolder() {
+      const folder = await window.api.selectFolder();
+      if (folder) {
+        document.getElementById('folderPath').value = folder;
       }
     }
 
@@ -248,80 +281,55 @@
       document.getElementById('output-area').innerHTML = 'Esperando acción...';
     }
 
-    async function scanSelected() {
-      const path = document.getElementById('filePath').value;
-      if (!path) return alert('Por favor selecciona primero un archivo .env');
-      
-      const res = await window.api.scanFile(path);
+    async function scanSelectedFolder() {
+      const folderPath = document.getElementById('folderPath').value;
+      if (!folderPath) {
+        alert('Por favor selecciona primero una carpeta usando el botón "Examinar Carpeta..."');
+        return;
+      }
+
       const output = document.getElementById('output-area');
-      
+      output.innerHTML = '🔍 Analizando archivos y credenciales en la carpeta seleccionada...';
+
+      const res = await window.api.scanFolder(folderPath);
+
       if (!res.success) {
-        output.innerHTML = `<span style="color:var(--danger)">❌ Error: ${res.error}</span>`;
+        output.innerHTML = `<span style="color:var(--danger)">❌ Error al analizar la carpeta: ${res.error}</span>`;
         return;
       }
 
       const data = res.data;
-      let html = `<strong>INFORME DE ESCANEO DE SEGURIDAD</strong>\n`;
-      html += `==============================================\n`;
-      html += `Archivo: ${data.filePath}\n`;
-      html += `Total Variables: ${data.totalKeys}\n`;
-      html += `Protegido en .gitignore: ${data.isExposedInGit ? '❌ NO (¡Atención! Riesgo en Git)' : '✅ SÍ'}\n`;
-      html += `----------------------------------------------\n\n`;
 
-      if (data.issues.length === 0) {
-        html += `<span class="badge badge-success">✅ SIN HALLAZGOS</span> ¡No se encontraron claves ni secretos expuestos!`;
-      } else {
-        html += `🚨 <strong style="color:var(--danger)">${data.issues.length} ADVERTENCIA(S) DETECTADA(S):</strong>\n\n`;
-        data.issues.forEach((iss, i) => {
-          const badgeClass = iss.severity === 'CRITICAL' ? 'badge-critical' : 'badge-warning';
-          html += `[${i+1}] <span class="badge ${badgeClass}">${iss.severity}</span> Línea ${iss.line} | Clave: <strong>${iss.key}</strong>\n`;
-          html += `    Valor Enmascarado: ${iss.valueMasked}\n`;
-          html += `    Tipo de Secreto: ${iss.issueType}\n\n`;
-        });
-      }
-
-      output.innerHTML = html;
-    }
-
-    async function generateSelected() {
-      const path = document.getElementById('filePath').value;
-      if (!path) return alert('Por favor selecciona primero un archivo .env');
-      
-      const res = await window.api.generateExample(path);
-      const output = document.getElementById('output-area');
-      if (res.success) {
-        output.innerHTML = `<span class="badge badge-success">✅ ÉXITO</span> Se ha generado automáticamente la plantilla segura en:\n\n<strong>${res.createdPath}</strong>`;
-      } else {
-        output.innerHTML = `<span style="color:var(--danger)">❌ Error: ${res.error}</span>`;
-      }
-    }
-
-    async function validateSync() {
-      const env = document.getElementById('envFile').value;
-      const ex = document.getElementById('exampleFile').value;
-      if (!env || !ex) return alert('Por favor especifica ambos archivos');
-
-      const res = await window.api.validateSync(env, ex);
-      const output = document.getElementById('output-area');
-      if (!res.success) {
-        output.innerHTML = `<span style="color:var(--danger)">❌ Error: ${res.error}</span>`;
+      // SI NO HAY ARCHIVOS CON RIESGO O NO HAY AMENAZAS DETECTADAS -> MOSTRAR MODAL
+      if (data.totalIssuesCount === 0 && data.fileResults.length === 0) {
+        output.innerHTML = `<div style="text-align:center; padding: 20px;"><span class="badge badge-success" style="font-size:1rem; padding: 8px 16px;">✅ CARPETA COMPLETAMENTE SEGURA</span><br><br>No se detectaron archivos ni credenciales en riesgo dentro de: <strong>${data.folderPath}</strong></div>`;
+        showSafeModal(data.folderName);
         return;
       }
 
-      const report = res.data;
-      let html = `<strong>INFORME DE SINCRONIZACIÓN DE ENTORNO</strong>\n`;
-      html += `==============================================\n`;
-      html += `Estado: ${report.isValid ? '<span class="badge badge-success">✅ SINCRONIZADO</span>' : '<span class="badge badge-critical">❌ DESINCRONIZADO</span>'}\n\n`;
-      
-      if (report.missingKeysInEnv.length > 0) {
-        html += `⚠️ Claves faltantes en tu .env:\n - ${report.missingKeysInEnv.join('\n - ')}\n\n`;
-      }
-      if (report.missingKeysInExample.length > 0) {
-        html += `⚠️ Claves no documentadas en .env.example:\n - ${report.missingKeysInExample.join('\n - ')}\n\n`;
-      }
-      if (report.isValid) {
-        html += `¡Todas las variables en .env y .env.example coinciden perfectamente!`;
-      }
+      // SI SE DETECTARON RIESGOS O ENTORNO EXPUESTO
+      let html = `<strong>INFORME DE AUDITORÍA DE SEGURIDAD DE CARPETA</strong>\n`;
+      html += `======================================================\n`;
+      html += `Carpeta Analizada: ${data.folderPath}\n`;
+      html += `Archivos de Entorno Encontrados: ${data.scannedFilesCount}\n`;
+      html += `Total Advertencias Detectadas: <strong style="color:var(--danger)">${data.totalIssuesCount}</strong>\n`;
+      html += `======================================================\n\n`;
+
+      data.fileResults.forEach((fileRes, idx) => {
+        html += `📂 <strong>[Archivo ${idx + 1}] ${fileRes.relativePath}</strong>\n`;
+        html += `   Protegido en .gitignore: ${fileRes.isExposedInGit ? '❌ NO (¡Riesgo de subida a Git!)' : '✅ SÍ'}\n`;
+
+        if (fileRes.issues.length === 0) {
+          html += `   <span class="badge badge-success">OK</span> Sin claves expuestas en este archivo.\n\n`;
+        } else {
+          fileRes.issues.forEach(iss => {
+            const badgeClass = iss.severity === 'CRITICAL' ? 'badge-critical' : 'badge-warning';
+            html += `   - Línea ${iss.line} | <span class="badge ${badgeClass}">${iss.severity}</span> <strong>${iss.key}</strong> (${iss.issueType})\n`;
+            html += `     Valor Enmascarado: ${iss.valueMasked}\n`;
+          });
+          html += `\n`;
+        }
+      });
 
       output.innerHTML = html;
     }

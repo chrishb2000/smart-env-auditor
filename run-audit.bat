@@ -1,14 +1,15 @@
 @echo off
 chcp 65001 > nul
-title Smart Env Auditor - Aplicación de Escritorio
+title Smart Env Auditor - Christian Herencia
 
 echo.
 echo ======================================================================
-echo             🚀 INICIANDO SMART ENV AUDITOR (GUI DSKTOP)
+echo             SMART ENV AUDITOR - APLICACION DE ESCRITORIO
 echo             Desarrollado por Christian Herencia
+echo             https://christian-freelance.us/
 echo ======================================================================
 echo.
-echo Abriendo la aplicacion de escritorio...
+echo Abriendo la aplicacion de escritorio Electron...
 echo.
 
 npm start

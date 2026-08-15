@@ -1,13 +1,18 @@
 import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import * as path from 'path';
-import { scanEnvFile } from './scanner';
+import { scanEnvFile, scanFolder } from './scanner';
 import { generateEnvExample } from './generator';
 import { validateEnvSync } from './validator';
 
+// Fix GPU cache errors on Windows
+app.disableHardwareAcceleration();
+app.commandLine.appendSwitch('disable-gpu');
+app.commandLine.appendSwitch('disable-software-rasterizer');
+
 function createWindow() {
   const mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
+    width: 1280,
+    height: 850,
     show: false,
     title: 'Smart Env Auditor - Christian Herencia',
     autoHideMenuBar: true,
@@ -26,7 +31,7 @@ function createWindow() {
     mainWindow.show();
   });
 
-  // Open external links (like PayPal and Website) in default browser
+  // Open external links (like PayPal and Website) safely in default browser
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
     return { action: 'deny' };
@@ -46,6 +51,22 @@ app.on('window-all-closed', () => {
 });
 
 // IPC Handlers
+ipcMain.handle('select-folder', async () => {
+  const { canceled, filePaths } = await dialog.showOpenDialog({
+    properties: ['openDirectory']
+  });
+  if (canceled || filePaths.length === 0) return null;
+  return filePaths[0];
+});
+
+ipcMain.handle('scan-folder', async (_, folderPath: string) => {
+  try {
+    return { success: true, data: scanFolder(folderPath) };
+  } catch (err: any) {
+    return { success: false, error: err.message };
+  }
+});
+
 ipcMain.handle('select-file', async () => {
   const { canceled, filePaths } = await dialog.showOpenDialog({
     properties: ['openFile'],
