@@ -5,7 +5,20 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue.svg)](https://www.typescriptlang.org/)
 [![Electron](https://img.shields.io/badge/Electron-28%2B-4785D4.svg)](https://www.electronjs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-20%2B-green.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-green.svg)](https://nodejs.org/)
+
+---
+
+## 📋 Prerrequisitos de Sistema y Requisitos
+
+Para utilizar **Smart Env Auditor** en tu ordenador, únicamente necesitas contar con el siguiente entorno de ejecución:
+
+| Requisito | Versión Mínima | Enlace Oficial de Descarga Gratuita |
+| :--- | :--- | :--- |
+| **Node.js** | **v18.0.0** o superior | 🌐 [Descargar Node.js LTS (nodejs.org)](https://nodejs.org/) |
+| **Git** *(Opcional)* | **v2.0+** | 🌐 [Descargar Git (git-scm.com)](https://git-scm.com/) |
+
+> 💡 **Nota**: No necesitas instalar manualmente paquetes ni librerías adicionales antes de empezar. El ejecutable [`run-audit.bat`](run-audit.bat) detectará si tienes Node.js e instalará automáticamente las dependencias en su primer inicio.
 
 ---
 
@@ -23,18 +36,26 @@
 ## 🚀 Formas de Ejecución (¡1-Solo Clic!)
 
 ### 🌟 Opción 1: Ejecución con 1-Solo Clic en Windows (`run-audit.bat`)
-Haz **doble clic** en el archivo [`run-audit.bat`](run-audit.bat) desde tu Explorador de Archivos de Windows. Se abrirá la aplicación de escritorio Electron maximizada de forma inmediata.
+1. Descarga o clona este repositorio.
+2. Haz **doble clic** en el archivo [`run-audit.bat`](run-audit.bat).
+3. El script verificaría automáticamente tus prerrequisitos, instalará las dependencias necesarias y abrirá la Aplicación de Escritorio.
 
 ---
 
-### Opción 2: Desde la Terminal (Node.js & Electron)
+### Opción 2: Instalación Manual desde la Consola
 
 ```bash
-# Clonar e instalar en tu proyecto
+# 1. Clonar el repositorio
 git clone https://github.com/chrishb2000/smart-env-auditor.git
 cd smart-env-auditor
+
+# 2. Instalar librerías
 npm install
+
+# 3. Compilar código TypeScript
 npm run build
+
+# 4. Iniciar la aplicación de escritorio
 npm start
 ```
 
@@ -53,10 +74,10 @@ smart-env-auditor/
  │    └── tests/            <-- Suite de pruebas unitarias (node:test)
  ├── public/
  │    └── index.html        <-- Interfaz gráfica HTML5/CSS3 con Tema Dual y Modal
- ├── run-audit.bat          <-- Lanzador de 1-clic para Windows
+ ├── run-audit.bat          <-- Lanzador de 1-clic con auto-instalación de dependencias
  ├── package.json           <-- Configuración de dependencias y scripts
  ├── tsconfig.json          <-- Configuración de compilador TypeScript
- └── README.md              <-- Documentación oficial del proyecto
+ └── README.md              <-- Documentación oficial del proyecto con Prerrequisitos
 ```
 
 ---
