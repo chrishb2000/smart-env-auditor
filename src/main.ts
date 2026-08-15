@@ -1,13 +1,29 @@
 import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import * as path from 'path';
+import * as fs from 'fs';
 import { scanEnvFile, scanFolder } from './scanner';
 import { generateEnvExample } from './generator';
 import { validateEnvSync } from './validator';
 
-// Fix GPU cache errors on Windows
+// Disable Chromium GPU & Disk Cache locks on Windows
 app.disableHardwareAcceleration();
 app.commandLine.appendSwitch('disable-gpu');
+app.commandLine.appendSwitch('disable-gpu-compositing');
 app.commandLine.appendSwitch('disable-software-rasterizer');
+app.commandLine.appendSwitch('disable-gpu-sandbox');
+app.commandLine.appendSwitch('disk-cache-size', '1');
+app.commandLine.appendSwitch('media-cache-size', '1');
+
+// Redirect user data directory to avoid Windows AppData lock issues
+try {
+  const customUserData = path.join(__dirname, '../.electron-userdata');
+  if (!fs.existsSync(customUserData)) {
+    fs.mkdirSync(customUserData, { recursive: true });
+  }
+  app.setPath('userData', customUserData);
+} catch (e) {
+  // Fallback to default if error
+}
 
 function createWindow() {
   const mainWindow = new BrowserWindow({
@@ -31,7 +47,7 @@ function createWindow() {
     mainWindow.show();
   });
 
-  // Open external links (like PayPal and Website) safely in default browser
+  // Open external links (PayPal, Christian Herencia site) safely in browser
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
     return { action: 'deny' };

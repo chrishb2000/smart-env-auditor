@@ -2,7 +2,6 @@
 chcp 65001 > nul
 title Smart Env Auditor - Christian Herencia
 
-echo.
 echo ======================================================================
 echo             SMART ENV AUDITOR - APLICACION DE ESCRITORIO
 echo             Desarrollado por Christian Herencia
@@ -12,4 +11,4 @@ echo.
 echo Abriendo la aplicacion de escritorio Electron...
 echo.
 
-npm start
+npx electron . --disable-gpu --disable-software-rasterizer
